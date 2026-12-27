@@ -1,0 +1,49 @@
+{
+  "x402Version": 2,
+  "service": "VeilRoll Confidential Payroll & BEP20 Settlement",
+  "description": "Zero-dependency BNB Smart Chain (BEP20 USDT) invoice generation, on-chain Transfer receipt verification, and Zama FHEVM confidential payroll studio.",
+  "url": "https://jhon-anti.github.io/veilroll-bsc/",
+  "network": "eip155:56",
+  "chainId": 56,
+  "asset": {
+    "standard": "BEP20",
+    "symbol": "USDT",
+    "contract": "0x55d398326f99059fF775485246999027B3197955",
+    "decimals": 18
+  },
+  "payTo": "0x61515a25cbb855ff66851c8699fdcaf3b5d5fc5b",
+  "offers": [
+    {
+      "id": "solo",
+      "name": "VeilRoll Solo Commercial License",
+      "priceUSDT": "29",
+      "amountWei": "29000000000000000000",
+      "paymentUrl": "https://jhon-anti.github.io/veilroll-bsc/?amount=29&tier=solo"
+    },
+    {
+      "id": "team",
+      "name": "VeilRoll Team Confidential Payroll License",
+      "priceUSDT": "79",
+      "amountWei": "79000000000000000000",
+      "paymentUrl": "https://jhon-anti.github.io/veilroll-bsc/?amount=79&tier=team"
+    },
+    {
+      "id": "enterprise",
+      "name": "VeilRoll Enterprise DAO Treasury & FHE Suite",
+      "priceUSDT": "200",
+      "amountWei": "200000000000000000000",
+      "paymentUrl": "https://jhon-anti.github.io/veilroll-bsc/?amount=200&tier=enterprise"
+    }
+  ],
+  "testnetConfidential": {
+    "network": "eip155:97",
+    "chainId": 97,
+    "rpc": "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+    "protocol": "Zama FHEVM v0.14.9",
+    "cUSDCMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "usdcMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+    "wrapperRegistry": "0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43",
+    "aclHost": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
+    "fhevmExecutor": "0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08"
+  }
+}

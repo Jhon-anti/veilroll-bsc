@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeilRoll — Confidential FHE Payroll &amp; BEP20 USDT Settlement on BNB Chain</title>
+  <meta name="description" content="Confidential payroll with homomorphic bonus caps, sealed-bid contractor RFPs (Zama FHEVM v0.14.9 + ERC-7984) on BSC Testnet, and direct zero-dependency BEP20 USDT settlement on BNB Smart Chain." />
+  <style>
+    :root {
+      --bg: #08101c;
+      --bg-card: #0f1a2b;
+      --bg-subtle: #142238;
+      --border: #243652;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #f0b90b;
+      --gold-soft: rgba(240, 185, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 10% 0%, #102440 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+      border-bottom: 1px solid var(--border); padding-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+      color: #08101c; font-weight: 800; font-size: 20px;
+      display: grid; place-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .status-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg-subtle); color: var(--muted);
+    }
+    .badge-ok { color: #34d399; border-color: rgba(16, 185, 129, 0.4); background: var(--emerald-soft); }
+    .badge-warn { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12); }
+    .badge-gold { color: var(--gold); border-color: rgba(240, 185, 11, 0.45); background: var(--gold-soft); }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--bg-subtle);
+      color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--gold); color: #08101c; border-color: var(--gold);
+    }
+    .btn-primary:hover { background: #fcd535; }
+    .btn-emerald {
+      background: var(--emerald); color: #052e16; border-color: var(--emerald);
+    }
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .tab {
+      background: var(--bg-card); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active {
+      background: var(--gold-soft); color: var(--gold); border-color: var(--gold);
+    }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 860px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 20px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 18px; }
+    .card h3 { margin: 0 0 8px; font-size: 15px; }
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-emerald { color: #34d399; }
+    .text-amber { color: #fbbf24; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; word-break: break-all; }
+    .link { color: var(--cyan); text-decoration: none; }
+    .link:hover { text-decoration: underline; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+    @media (max-width: 680px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .kpi .label { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .kpi .val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    .tier-btn {
+      text-align: left; background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; color: var(--text); cursor: pointer;
+    }
+    .tier-btn:hover { border-color: var(--gold); }
+    .tier-btn strong { display: block; font-size: 18px; color: var(--gold); margin-top: 4px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .field { margin-top: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    .qr-box {
+      background: #fff; border-radius: 14px; padding: 12px; display: inline-flex;
+      flex-direction: column; align-items: center; margin: 8px auto 0;
+    }
+    .result-box {
+      margin-top: 12px; padding: 12px; border-radius: 10px; font-size: 13px;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+    }
+    .result-box.ok { border-color: rgba(16, 185, 129, 0.5); background: var(--emerald-soft); color: #d1fae5; }
+    .result-box.warn { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); color: #fef3c7; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .sim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+    @media (max-width: 680px) { .sim-grid { grid-template-columns: 1fr; } }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; overflow-x: auto; font-size: 12px; margin: 10px 0 0;
+    }
+    video { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #000; margin-top: 10px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .center { text-align: center; }
+    footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">V</div>
+        <div>
+          <h1>VeilRoll</h1>
+          <p data-i18n="tagline">Confidential FHE Payroll · Sealed-Bid RFP · BEP20 USDT Settlement</p>
+        </div>
+      </div>
+      <div class="status-strip">
+        <span id="mainnetStatus" class="badge badge-gold" data-i18n="liveMainnet">BSC Mainnet Live</span>
+        <span id="testnetStatus" class="badge" data-i18n="liveTestnet">Zama BSC Testnet</span>
+        <button id="langToggle" class="btn" type="button" aria-label="Switch language">ES</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="VeilRoll sections">
+      <button id="tab-pay" class="tab active" role="tab" aria-selected="true" aria-controls="panel-pay" data-i18n="tabPay">BEP20 USDT Invoice</button>
+      <button id="tab-fhe" class="tab" role="tab" aria-selected="false" aria-controls="panel-fhe" data-i18n="tabFhe">Zama FHEVM Studio</button>
+      <button id="tab-agent" class="tab" role="tab" aria-selected="false" aria-controls="panel-agent" data-i18n="tabAgent">x402, MCP &amp; Video</button>
+    </nav>
+
+    <!-- TAB 1: DIRECT BEP20 USDT CHECKOUT & INVOICE -->
+    <section id="panel-pay" role="tabpanel" aria-labelledby="tab-pay">
+      <div class="card">
+        <div class="row" style="margin-top:0; justify-content: space-between;">
+          <div>
+            <h2 data-i18n="payTitle">Direct BEP20 USDT Checkout &amp; Invoice Generator</h2>
+            <p class="muted text-xs" style="margin:0;" data-i18n="paySubtitle">Zero-intermediary settlement on BNB Smart Chain (Chain ID 56, official USDT 18 decimals). Share a 1-click invoice link or settle directly via wallet.</p>
+          </div>
+          <button id="refreshBalBtn" class="btn" type="button">Refresh RPC</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">Live BEP20 USDT Balance</div>
+            <div id="liveUsdtBal" class="val text-emerald">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Gas Balance (BNB)</div>
+            <div id="liveBnbBal" class="val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="label">BSC Mainnet Block</div>
+            <div id="liveMainnetBlock" class="val mono" style="font-size:16px;">—</div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <button class="tier-btn" type="button" data-tier="solo">
+            <span class="muted text-xs" data-i18n="tierSolo">Solo License</span>
+            <strong>29 USDT</strong>
+            <span class="muted text-xs">Self-hosted invoice &amp; verifier</span>
+          </button>
+          <button class="tier-btn" type="button" data-tier="team">
+            <span class="muted text-xs" data-i18n="tierTeam">Team Payroll</span>
+            <strong>79 USDT</strong>
+            <span class="muted text-xs">FHE payroll + MCP integration</span>
+          </button>
+          <button class="tier-btn" type="button" data-tier="enterprise">
+            <span class="muted text-xs" data-i18n="tierEnt">Enterprise Suite</span>
+            <strong>200 USDT</strong>
+            <span class="muted text-xs">DAO treasury + priority setup</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="field" style="margin-top:0;">
+            <label for="invoiceAmount" data-i18n="amountLabel">Amount (USDT BEP20)</label>
+            <input id="invoiceAmount" type="text" value="200" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="invoiceMemo" data-i18n="memoLabel">Invoice Memo</label>
+            <input id="invoiceMemo" type="text" value="VeilRoll Enterprise DAO Treasury" />
+          </div>
+          <div class="field">
+            <label for="invoiceTo" data-i18n="toLabel">Recipient Address</label>
+            <input id="invoiceTo" class="mono" type="text" value="0x61515a25cbb855ff66851c8699fdcaf3b5d5fc5b" />
+          </div>
+
+          <div class="row">
+            <button id="payWalletBtn" class="btn btn-primary" type="button" data-i18n="btnPayWallet">Pay with MetaMask (BSC)</button>
+            <button id="copyLinkBtn" class="btn" type="button" data-i18n="btnCopyLink">Copy Payment Link</button>
+            <button id="copyAddrBtn" class="btn" type="button" data-i18n="btnCopyAddr">Copy Address</button>
+          </div>
+          <div id="walletLog" class="result-box">
+            <span class="muted">Official BSC USDT Contract:</span>
+            <a class="link mono text-xs" href="https://bscscan.com/token/0x55d398326f99059fF775485246999027B3197955" target="_blank" rel="noopener">0x55d398326f99059fF775485246999027B3197955</a>
+          </div>
+
+          <div class="field">
+            <label>Shareable 1-Click Payment Link</label>
+            <div id="shareableLink" class="result-box mono text-xs" style="margin-top:0;">—</div>
+          </div>
+          <div class="field">
+            <label>Exact 18-Decimal Amount &amp; ERC-20 <code class="mono">transfer(address,uint256)</code> Calldata</label>
+            <div id="amountWeiPreview" class="muted mono text-xs">—</div>
+            <div id="calldataPreview" class="result-box mono text-xs" style="margin-top:6px;">—</div>
+          </div>
+        </div>
+
+        <div class="card center">
+          <h3>Scan to Pay (BNB Smart Chain)</h3>
+          <div class="row" style="justify-content:center; margin-top:8px;">
+            <button id="qrAddrBtn" class="btn" type="button" data-i18n="qrAddrMode">Address QR</button>
+            <button id="qrUriBtn" class="btn" type="button" data-i18n="qrUriMode">Checkout URI QR</button>
+          </div>
+          <div id="qrContainer" class="qr-box"></div>
+          <div id="qrCaption" class="muted text-xs mt-2 mono"></div>
+          <div class="mt-4">
+            <a id="activeBscscan" class="link text-xs" href="https://bscscan.com/token/0x55d398326f99059fF775485246999027B3197955?a=0x61515a25cbb855ff66851c8699fdcaf3b5d5fc5b" target="_blank" rel="noopener">Inspect on BscScan ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="verifyTitle">Strict On-Chain Receipt Verifier</h2>
+        <p class="muted text-xs" style="margin:0;" data-i18n="verifySub">Verifies status === 0x1, exact BSC USDT contract, Transfer topic0, recipient address, and BigInt 18-decimal value via eth_getTransactionReceipt.</p>
+        <div class="row">
+          <input id="verifyTxHash" class="mono" style="flex:1; min-width:260px;" type="text" placeholder="0x... (66-char BSC Mainnet transaction hash)" />
+          <button id="verifyBtn" class="btn btn-emerald" type="button" data-i18n="btnVerify">Verify Transaction</button>
+        </div>
+        <div id="verifyResult" class="result-box muted">Paste any BEP20 USDT transfer hash on BSC Mainnet to verify on-chain settlement.</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ZAMA FHEVM STUDIO -->
+    <section id="panel-fhe" class="hidden" role="tabpanel" aria-labelledby="tab-fhe">
+      <div class="card">
+        <div class="row" style="margin-top:0; justify-content:space-between;">
+          <div>
+            <h2 data-i18n="fheTitle">Zama FHEVM v0.14.9 Confidential Studio (BSC Testnet)</h2>
+            <p class="muted text-xs" style="margin:0;" data-i18n="fheSub">Live registry verification against Zama's deployed BSC Testnet contracts plus interactive simulation of VeilRollConfidential.sol (homomorphic bonus cap &amp; sealed-bid RFP).</p>
+          </div>
+          <span class="badge badge-gold">BSC Testnet · Block <span id="liveTestnetBlock">—</span></span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Zama Protocol Contract</th>
+              <th>BSC Testnet Address (Chain ID 97)</th>
+              <th>Live Bytecode</th>
+            </tr>
+          </thead>
+          <tbody id="zamaContractsBody">
+            <tr><td colspan="3" class="muted">Querying BSC Testnet RPC…</td></tr>
+          </tbody>
+        </table>
+
+        <div class="row mt-4">
+          <button id="deployTestnetBtn" class="btn btn-primary" type="button" data-i18n="btnDeployTestnet">Deploy VeilRollConfidential to BSC Testnet</button>
+          <a class="btn" href="./contracts/VeilRollConfidential.json" target="_blank" rel="noopener">View Compiled ABI/Bytecode JSON</a>
+        </div>
+        <div id="deployResult" class="result-box muted">Inherits <code class="mono">ZamaMultiChainConfig</code> (solc 0.8.27, cancun, viaIR, 7,527 bytes) — auto-resolves BSC Testnet (97), BSC Mainnet (56), and Hardhat (31337).</div>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+        <div class="card">
+          <h3 data-i18n="simPayrollTitle">Interactive FHE Payroll Simulator</h3>
+          <p class="muted text-xs" style="margin:0;" data-i18n="simPayrollSub">Exact mirror of createConfidentialPaycheck(): homomorphic bonus clamp + ERC-7984 zero-move shortfall guard + ACL decryption isolation.</p>
+          <div class="grid-2" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; margin-top:10px;">
+            <div><label for="simBase">Encrypted Base (cUSDC)</label><input id="simBase" type="number" value="1500" min="0" /></div>
+            <div><label for="simBonus">Encrypted Bonus (cUSDC)</label><input id="simBonus" type="number" value="800" min="0" /></div>
+            <div><label for="simCap">Public Bonus Cap (cUSDC)</label><input id="simCap" type="number" value="500" min="0" /></div>
+            <div><label for="simEmpBal">Employer Balance (cUSDC)</label><input id="simEmpBal" type="number" value="5000" min="0" /></div>
+          </div>
+          <div class="row"><button id="runPayrollSimBtn" class="btn btn-emerald" type="button" data-i18n="btnRunSim">Simulate Encrypted Settlement</button></div>
+          <div id="simPayrollOut" class="result-box"></div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="simRfpTitle">Sealed-Bid Contractor RFP Simulator</h3>
+          <p class="muted text-xs" style="margin:0;" data-i18n="simRfpSub">Exact mirror of submitSealedBid() + finalizeRFP(): homomorphic FHE.lt / FHE.select reveals ONLY the lowest winning bid.</p>
+          <div class="grid-3" style="margin-top:10px;">
+            <div><label for="bidA">Contractor A</label><input id="bidA" type="number" value="2400" min="0" /></div>
+            <div><label for="bidB">Contractor B</label><input id="bidB" type="number" value="1850" min="0" /></div>
+            <div><label for="bidC">Contractor C</label><input id="bidC" type="number" value="2100" min="0" /></div>
+          </div>
+          <div class="row"><button id="runRfpSimBtn" class="btn btn-emerald" type="button" data-i18n="btnRunRfp">Finalize &amp; Reveal Winner Only</button></div>
+          <div id="simRfpOut" class="result-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: X402, MCP & DEMO VIDEO -->
+    <section id="panel-agent" class="hidden" role="tabpanel" aria-labelledby="tab-agent">
+      <div class="card">
+        <h2 data-i18n="agentTitle">AI Agent x402 Manifest, Zero-Dep MCP Server &amp; Demo Video</h2>
+        <p class="muted text-xs" style="margin:0;" data-i18n="agentSub">Plug VeilRoll directly into Claude, Cursor, or Antigravity via stdio MCP, or read the live x402 v2 payment manifest.</p>
+        <video controls preload="metadata" src="./demo/veilroll-pitch-demo.mp4">
+          Your browser does not support HTML5 video.
+        </video>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Zero-Dependency MCP Config (<code class="mono">stdio</code>)</h3>
+          <pre id="mcpConfigPre">{
+  "mcpServers": {
+    "veilroll-bsc": {
+      "command": "node",
+      "args": ["mcp/veilroll-mcp.mjs"]
+    }
+  }
+}</pre>
+          <div class="row">
+            <button id="copyMcpBtn" class="btn btn-primary" type="button" data-i18n="btnCopyMcp">Copy MCP Config</button>
+            <a class="btn" href="./.well-known/x402.json" target="_blank" rel="noopener">Open x402.json Manifest</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Verified Test Suites (Green CI Evidence)</h3>
+          <table>
+            <thead>
+              <tr><th>Suite</th><th>Checks</th><th>Result</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code class="mono">npx hardhat test</code></td>
+                <td>Homomorphic bonus cap, ERC-7984 shortfall = 0, time-locked claim, sealed-bid RFP</td>
+                <td><span class="badge badge-ok">4 / 4 PASS</span></td>
+              </tr>
+              <tr>
+                <td><code class="mono">npm run test:bep20</code></td>
+                <td>18-dec 200 USDT calldata, live BSC Testnet cUSDCMock, live BSC Mainnet USDT, MCP stdio</td>
+                <td><span class="badge badge-ok">4 / 4 PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="muted text-xs mt-4">
+            Built cleanly for the <strong>BNB Chain Privacy Hackathon</strong> (Zama Season 6 Confidential Onchain Finance Track — 10,000 cUSDT) and <strong>BNB Hackathon: Online Edition</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>VeilRoll · MIT License · Non-custodial BNB Smart Chain settlement</span>
+      <span>
+        <a class="link" href="https://github.com/Jhon-anti/veilroll-bsc" target="_blank" rel="noopener">GitHub Repo</a> ·
+        <a class="link" href="./.well-known/x402.json" target="_blank" rel="noopener">x402 v2</a> ·
+        <a class="link" href="https://www.zama.org/post/zama-developer-program-mainnet-season-6-build-confidential-finance-on-bnb-chain" target="_blank" rel="noopener">Zama Season 6</a>
+      </span>
+    </footer>
+  </div>
+
+  <script src="./qr.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

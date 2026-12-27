@@ -1,0 +1,38 @@
+{
+  "name": "veilroll-bsc",
+  "version": "1.0.0",
+  "description": "VeilRoll — Confidential FHE Payroll, Sealed-Bid Contractor Procurement (Zama FHEVM + ERC-7984) & BEP20 USDT Settlement on BNB Chain",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:bep20": "node --test test/bep20-and-mcp.test.mjs",
+    "deploy:bsc-testnet": "hardhat run scripts/deploy-bsc-testnet.ts --network bscTestnet",
+    "mcp": "node mcp/veilroll-mcp.mjs"
+  },
+  "dependencies": {
+    "@fhevm/solidity": "0.14.9",
+    "@openzeppelin/confidential-contracts": "0.5.3",
+    "@openzeppelin/contracts": "^5.6.1"
+  },
+  "devDependencies": {
+    "@fhevm/hardhat-plugin-v3": "0.14.2",
+    "@fhevm/sdk": "^0.14.9",
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "@types/chai": "^5.0.0",
+    "@types/mocha": "^10.0.0",
+    "@types/node": "^22.0.0",
+    "chai": "^5.1.2",
+    "ethers": "^6.14.0",
+    "hardhat": "^3.8.0",
+    "mocha": "^12.0.0",
+    "typescript": "^5.7.0",
+    "viem": "^2.55.19"
+  },
+  "overrides": {
+    "@openzeppelin/confidential-contracts": {
+      "@fhevm/solidity": "$@fhevm/solidity"
+    }
+  }
+}
