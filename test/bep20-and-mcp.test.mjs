@@ -4,9 +4,17 @@ import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { JsonRpcProvider, Wallet } from "ethers";
+import { MemoryStorage, ZamaSDK } from "@zama-fhe/sdk";
+import { bscTestnet } from "@zama-fhe/sdk/chains";
+import { createConfig } from "@zama-fhe/sdk/ethers";
+import { node } from "@zama-fhe/sdk/node";
+
 import {
+  BSC_TESTNET_RPC,
   BSC_USDT_CONTRACT,
   DEFAULT_PAY_TO,
+  ZAMA_BSC_TESTNET,
   createBep20Invoice,
   encodeERC20Transfer,
   getZamaBscTestnetStatus,
@@ -39,7 +47,7 @@ test("2. queries live Zama FHEVM cUSDCMock on BSC Testnet (chainId 97)", async (
   const status = await getZamaBscTestnetStatus();
   assert.equal(status.chainId, 97);
   assert.ok(status.blockNumber > 1000000);
-  assert.equal(status.cUSDCMock.address, "0xbD875FBC6048461f703691793049Da082CeF9e78");
+  assert.equal(status.cUSDCMock.address, ZAMA_BSC_TESTNET.cUSDCMock);
   assert.equal(status.cUSDCMock.symbol, "cUSDCMock");
   assert.equal(status.cUSDCMock.decimals, 6);
   assert.equal(status.contractsLive.aclHost, true);
@@ -110,4 +118,36 @@ test("4. MCP stdio server responds to initialize, tools/list, and tools/call", a
   const payload = JSON.parse(lines[2].result.content[0].text);
   assert.equal(payload.amountWei, "200000000000000000000");
   assert.equal(payload.to, DEFAULT_PAY_TO);
+});
+
+test("5. resolves USDCMock->cUSDCMock & generates real ZK inputProof via @zama-fhe/sdk on BSC Testnet", async () => {
+  const provider = new JsonRpcProvider(BSC_TESTNET_RPC);
+  const wallet = Wallet.createRandom(provider);
+  const chain = { ...bscTestnet, network: BSC_TESTNET_RPC };
+  const sdk = new ZamaSDK(
+    createConfig({
+      chains: [chain],
+      signer: wallet,
+      storage: new MemoryStorage(),
+      relayers: { [chain.id]: node() },
+    }),
+  );
+
+  try {
+    const reg = await sdk.registry.getConfidentialToken(ZAMA_BSC_TESTNET.usdcMock);
+    const resolved = typeof reg === "string" ? reg : reg?.confidentialTokenAddress;
+    assert.equal(resolved?.toLowerCase(), ZAMA_BSC_TESTNET.cUSDCMock.toLowerCase());
+
+    const enc = await sdk.encrypt({
+      values: [{ value: 1_500_000_000n, type: "euint64" }],
+      contractAddress: ZAMA_BSC_TESTNET.cUSDCMock,
+      userAddress: wallet.address,
+    });
+    assert.equal(enc.encryptedValues.length, 1);
+    assert.ok(enc.encryptedValues[0].endsWith("610500"));
+    assert.ok(enc.inputProof.length > 200);
+  } finally {
+    sdk[Symbol.dispose]?.();
+    provider.destroy();
+  }
 });

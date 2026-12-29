@@ -40,15 +40,13 @@
     en: {
       tagline: "Confidential FHE Payroll · Sealed-Bid RFP · BEP20 USDT Settlement",
       tabPay: "BEP20 USDT Invoice",
-      tabFhe: "Zama FHEVM Studio",
+      tabFhe: "Zama FHEVM Studio (Testnet)",
       tabAgent: "x402, MCP & Video",
       liveMainnet: "BSC Mainnet Live",
       liveTestnet: "Zama BSC Testnet",
       payTitle: "Direct BEP20 USDT Checkout & Invoice Generator",
       paySubtitle:
         "Zero-intermediary settlement on BNB Smart Chain (Chain ID 56, official USDT 18 decimals). Share a 1-click invoice link or settle directly via wallet.",
-      walletLabel: "Recipient Wallet (BEP20)",
-      contractLabel: "Official BSC USDT (18 dec)",
       tierSolo: "Solo License",
       tierTeam: "Team Payroll",
       tierEnt: "Enterprise Suite",
@@ -64,16 +62,16 @@
       verifySub:
         "Verifies status === 0x1, exact BSC USDT contract, Transfer topic0, recipient address, and BigInt 18-decimal value via eth_getTransactionReceipt.",
       btnVerify: "Verify Transaction",
-      fheTitle: "Zama FHEVM v0.14.9 Confidential Studio (BSC Testnet)",
+      fheTitle: "Zama FHEVM v0.14.9 Confidential Studio & BSC Testnet Launchpad",
       fheSub:
-        "Live registry verification against Zama's deployed BSC Testnet contracts plus interactive simulation of VeilRollConfidential.sol (homomorphic bonus cap & sealed-bid RFP).",
-      btnDeployTestnet: "Deploy VeilRollConfidential to BSC Testnet",
+        "Real in-browser TFHE WASM encryption via @zama-fhe/sdk against Zama's live BSC Testnet relayer (chainId 97), 1-click deployment, and live on-chain encrypted execution.",
+      btnDeployTestnet: "2. Deploy VeilRollConfidential (BSC Testnet)",
       simPayrollTitle: "Interactive FHE Payroll Simulator",
       simPayrollSub:
-        "Exact mirror of createConfidentialPaycheck(): homomorphic bonus clamp + ERC-7984 zero-move shortfall guard + ACL decryption isolation.",
+        "Instant mirror of createConfidentialPaycheck(): homomorphic bonus clamp + ERC-7984 zero-move shortfall guard + ACL decryption isolation.",
       simRfpTitle: "Sealed-Bid Contractor RFP Simulator",
       simRfpSub:
-        "Exact mirror of submitSealedBid() + finalizeRFP(): homomorphic FHE.lt / FHE.select reveals ONLY the lowest winning bid.",
+        "Instant mirror of submitSealedBid() + finalizeRFP(): homomorphic FHE.lt / FHE.select reveals ONLY the lowest winning bid.",
       btnRunSim: "Simulate Encrypted Settlement",
       btnRunRfp: "Finalize & Reveal Winner Only",
       agentTitle: "AI Agent x402 Manifest, Zero-Dep MCP Server & Demo Video",
@@ -85,15 +83,13 @@
     es: {
       tagline: "Nómina Confidencial FHE · Licitación Sellada · Cobros USDT BEP20",
       tabPay: "Cobro USDT BEP20",
-      tabFhe: "Estudio Zama FHEVM",
+      tabFhe: "Estudio Zama FHEVM (Testnet)",
       tabAgent: "x402, MCP y Video",
       liveMainnet: "BSC Mainnet en Vivo",
       liveTestnet: "Zama BSC Testnet",
       payTitle: "Generador de Facturas y Checkout Directo USDT BEP20",
       paySubtitle:
         "Liquidación sin intermediarios en BNB Smart Chain (Chain ID 56, USDT oficial 18 decimales). Comparte un enlace de 1 clic o cobra directo con MetaMask.",
-      walletLabel: "Wallet Receptora (BEP20)",
-      contractLabel: "USDT Oficial BSC (18 dec)",
       tierSolo: "Licencia Solo",
       tierTeam: "Nómina Team",
       tierEnt: "Suite Enterprise",
@@ -109,16 +105,16 @@
       verifySub:
         "Valida status === 0x1, contrato USDT BSC exacto, topic0 Transfer, destinatario y monto BigInt de 18 decimales mediante eth_getTransactionReceipt.",
       btnVerify: "Verificar Transacción",
-      fheTitle: "Estudio Confidencial Zama FHEVM v0.14.9 (BSC Testnet)",
+      fheTitle: "Estudio Confidencial Zama FHEVM v0.14.9 y Launchpad BSC Testnet",
       fheSub:
-        "Verificación en vivo de los contratos oficiales de Zama en BSC Testnet y simulador interactivo de VeilRollConfidential.sol (bono homomórfico y licitación sellada).",
-      btnDeployTestnet: "Desplegar VeilRollConfidential en BSC Testnet",
+        "Cifrado TFHE WASM real en navegador con @zama-fhe/sdk contra el relayer oficial de Zama en BSC Testnet (chainId 97), despliegue en 1 clic y transacciones cifradas en vivo.",
+      btnDeployTestnet: "2. Desplegar VeilRollConfidential (BSC Testnet)",
       simPayrollTitle: "Simulador Interactivo de Nómina FHE",
       simPayrollSub:
-        "Réplica exacta de createConfidentialPaycheck(): tope homomórfico de bono + protección ERC-7984 ante saldo insuficiente + aislamiento ACL.",
+        "Réplica instantánea de createConfidentialPaycheck(): tope homomórfico de bono + protección ERC-7984 ante saldo insuficiente + aislamiento ACL.",
       simRfpTitle: "Simulador de Licitación Sellada (RFP)",
       simRfpSub:
-        "Réplica exacta de submitSealedBid() + finalizeRFP(): FHE.lt / FHE.select revela SOLO la oferta ganadora más baja.",
+        "Réplica instantánea de submitSealedBid() + finalizeRFP(): FHE.lt / FHE.select revela SOLO la oferta ganadora más baja.",
       btnRunSim: "Simular Liquidación Cifrada",
       btnRunRfp: "Finalizar y Revelar Solo Ganador",
       agentTitle: "Manifiesto x402 para Agentes IA, MCP y Video Demo",
@@ -133,7 +129,16 @@
     lang: (navigator.language || "en").toLowerCase().startsWith("es") ? "es" : "en",
     qrMode: "address",
     activeTab: "pay",
+    evidenceTxs: [],
   };
+
+  let zamaBundlePromise = null;
+  function loadZamaBundle() {
+    if (!zamaBundlePromise) {
+      zamaBundlePromise = import("./vendor/zama-browser.mjs");
+    }
+    return zamaBundlePromise;
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -273,7 +278,7 @@
       $("liveMainnetBlock").textContent = `#${block.toLocaleString()}`;
       $("mainnetStatus").textContent = `● BSC #${block.toLocaleString()}`;
       $("mainnetStatus").className = "badge badge-ok";
-    } catch (err) {
+    } catch {
       $("mainnetStatus").textContent = "RPC unavailable";
       $("mainnetStatus").className = "badge badge-warn";
     }
@@ -281,9 +286,10 @@
 
   async function refreshZamaTestnet() {
     const tbody = $("zamaContractsBody");
+    const watchAddr = ($("testnetWalletInput")?.value || DEFAULT_RECIPIENT).trim();
     try {
       const c = BSC_TESTNET.contracts;
-      const [blockHex, symHex, decHex, cUsdc, cUsdcM, cReg, cAcl, cExec] = await Promise.all([
+      const [blockHex, symHex, decHex, cUsdc, cUsdcM, cReg, cAcl, cExec, tbnbHex] = await Promise.all([
         rpc(BSC_TESTNET.rpc, "eth_blockNumber"),
         rpc(BSC_TESTNET.rpc, "eth_call", [{ to: c.cUSDCMock, data: "0x95d89b41" }, "latest"]),
         rpc(BSC_TESTNET.rpc, "eth_call", [{ to: c.cUSDCMock, data: "0x313ce567" }, "latest"]),
@@ -292,17 +298,28 @@
         rpc(BSC_TESTNET.rpc, "eth_getCode", [c.wrapperRegistry, "latest"]),
         rpc(BSC_TESTNET.rpc, "eth_getCode", [c.aclHost, "latest"]),
         rpc(BSC_TESTNET.rpc, "eth_getCode", [c.fhevmExecutor, "latest"]),
+        isAddress(watchAddr)
+          ? rpc(BSC_TESTNET.rpc, "eth_getBalance", [watchAddr, "latest"])
+          : Promise.resolve("0x0"),
       ]);
       const block = Number.parseInt(blockHex, 16);
       const sym = decodeAbiString(symHex) || "cUSDCMock";
       const dec = Number.parseInt(decHex || "0x6", 16);
+      const tbnbRaw = BigInt(tbnbHex || "0x0");
+      const tbnbFmt = formatUnits(tbnbRaw, 18, 5);
+
       $("liveTestnetBlock").textContent = `#${block.toLocaleString()}`;
       $("testnetStatus").textContent = `● Testnet #${block.toLocaleString()}`;
       $("testnetStatus").className = "badge badge-ok";
+      if ($("liveTbnbBadge")) {
+        $("liveTbnbBadge").textContent =
+          tbnbRaw > 0n ? `● ${tbnbFmt} tBNB Ready` : "0 tBNB — Claim Faucet First";
+        $("liveTbnbBadge").className = `badge ${tbnbRaw > 0n ? "badge-ok" : "badge-warn"}`;
+      }
 
       const rows = [
         ["cUSDCMock (ERC-7984)", c.cUSDCMock, `${sym} (${dec} dec)`, cUsdc],
-        ["USDCMock (Underlying)", c.usdcMock, "ERC-20 test wrapper", cUsdcM],
+        ["USDCMock (Underlying)", c.usdcMock, "Public mint(address,uint256) enabled", cUsdcM],
         ["BNB_TOKEN_WRAPPER_REGISTRY", c.wrapperRegistry, "Wrapper registry", cReg],
         ["BNB_ACL_HOST", c.aclHost, "FHEVM ACL host", cAcl],
         ["BNB_FHEVM_EXECUTOR", c.fhevmExecutor, "Coprocessor executor", cExec],
@@ -320,6 +337,200 @@
     } catch {
       $("testnetStatus").textContent = "Testnet RPC unavailable";
       $("testnetStatus").className = "badge badge-warn";
+    }
+  }
+
+  function updateEvidenceBox() {
+    const addr = ($("deployedContractInput")?.value || "").trim();
+    const lines = [
+      `BSC Testnet Deployment (chainId 97): ${isAddress(addr) ? addr : "<DEPLOY_CONTRACT_IN_STEP_2>"}`,
+      isAddress(addr) ? `Explorer: ${BSC_TESTNET.explorer}/address/${addr}` : null,
+      ...state.evidenceTxs.map((x) => `${x.label}: ${BSC_TESTNET.explorer}/tx/${x.hash}`),
+    ].filter(Boolean);
+    if ($("evidencePre")) {
+      $("evidencePre").textContent = lines.join("\n");
+    }
+    if ($("sourcifyCmd") && isAddress(addr)) {
+      $("sourcifyCmd").textContent = `npm run verify:sourcify -- ${addr}`;
+    }
+  }
+
+  async function runNoWalletFheProof() {
+    const out = $("noWalletFheOut");
+    const btn = $("noWalletFheBtn");
+    btn.disabled = true;
+    out.textContent =
+      "Loading @zama-fhe/sdk TFHE WASM & requesting live BSC Testnet public key / ZK proof (~18-22s)…";
+    out.className = "result-box";
+    try {
+      const zama = await loadZamaBundle();
+      const base = BigInt(Math.max(0, Number($("simBase").value) || 1500)) * 1_000_000n;
+      const bonus = BigInt(Math.max(0, Number($("simBonus").value) || 800)) * 1_000_000n;
+      const targetAddr = isAddress($("deployedContractInput")?.value?.trim())
+        ? $("deployedContractInput").value.trim()
+        : BSC_TESTNET.contracts.cUSDCMock;
+      const res = await zama.encryptDemoNoWallet({
+        values: [base, bonus],
+        contractAddress: targetAddr,
+      });
+      out.innerHTML = `<strong>LIVE ZAMA BSC TESTNET FHE PROOF GENERATED ✓</strong> (${res.elapsedMs} ms · ${res.proofBytes}-byte ZK inputProof)<br/>
+      <span class="muted text-xs">Handle[0] (base euint64):</span> <code class="mono text-xs">${res.encryptedValues[0]}</code><br/>
+      <span class="muted text-xs">Handle[1] (bonus euint64):</span> <code class="mono text-xs">${res.encryptedValues[1]}</code><br/>
+      <span class="muted text-xs">ZK Proof prefix:</span> <code class="mono text-xs">${res.inputProof.slice(0, 66)}…</code>`;
+      out.className = "result-box ok";
+    } catch (err) {
+      out.textContent = `Live FHE encryption error: ${err.message || err}`;
+      out.className = "result-box warn";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function waitForReceipt(rpcUrl, txHash, maxTries = 45) {
+    for (let i = 0; i < maxTries; i++) {
+      const r = await rpc(rpcUrl, "eth_getTransactionReceipt", [txHash]);
+      if (r) return r;
+      await new Promise((res) => setTimeout(res, 2200));
+    }
+    throw new Error("Timed out waiting for transaction confirmation");
+  }
+
+  async function deployToBscTestnet() {
+    const out = $("deployResult");
+    if (!window.ethereum) {
+      out.textContent =
+        "Open this page in Chrome/Brave with MetaMask or Rabby (holding ~0.02 tBNB from Step 1), or run: DEPLOYER_PRIVATE_KEY=0x... npm run deploy:bsc-testnet";
+      out.className = "result-box warn";
+      return;
+    }
+    try {
+      out.textContent = "Loading compiled VeilRollConfidential.json bytecode (7,527 bytes)…";
+      out.className = "result-box";
+      const artRes = await fetch("./contracts/VeilRollConfidential.json");
+      const art = await artRes.json();
+      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      if ($("testnetWalletInput")) $("testnetWalletInput").value = accounts[0];
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: BSC_TESTNET.chainIdHex }],
+        });
+      } catch (switchErr) {
+        if (switchErr.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [
+              {
+                chainId: BSC_TESTNET.chainIdHex,
+                chainName: BSC_TESTNET.name,
+                nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
+                rpcUrls: [BSC_TESTNET.rpc],
+                blockExplorerUrls: [BSC_TESTNET.explorer],
+              },
+            ],
+          });
+        } else {
+          throw switchErr;
+        }
+      }
+      const txHash = await window.ethereum.request({
+        method: "eth_sendTransaction",
+        params: [{ from: accounts[0], data: art.bytecode, value: "0x0" }],
+      });
+      out.innerHTML = `Deployment broadcast (<a class="link mono" target="_blank" rel="noopener" href="${BSC_TESTNET.explorer}/tx/${txHash}">${txHash.slice(0, 14)}…</a>) — waiting for BSC Testnet block confirmation…`;
+      state.evidenceTxs.push({ label: "Deploy VeilRollConfidential", hash: txHash });
+
+      const receipt = await waitForReceipt(BSC_TESTNET.rpc, txHash);
+      if (receipt.contractAddress) {
+        $("deployedContractInput").value = receipt.contractAddress;
+        try {
+          localStorage.setItem("veilroll_bsc_testnet_contract", receipt.contractAddress);
+        } catch {}
+        updateEvidenceBox();
+        out.innerHTML = `<strong>DEPLOYED ON BSC TESTNET ✓</strong> · Contract: <a class="link mono" target="_blank" rel="noopener" href="${BSC_TESTNET.explorer}/address/${receipt.contractAddress}">${receipt.contractAddress}</a> · Now click Step 3A below to record 2 encrypted transactions!`;
+        out.className = "result-box ok";
+      }
+    } catch (err) {
+      out.textContent = `Deployment cancelled or failed: ${err.message || err}`;
+      out.className = "result-box warn";
+    }
+  }
+
+  async function runLiveRfpTx() {
+    const out = $("liveFlowOut");
+    const addr = ($("deployedContractInput")?.value || "").trim();
+    if (!isAddress(addr)) {
+      out.textContent = "Deploy VeilRollConfidential in Step 2 first (or paste its 0x address).";
+      out.className = "result-box warn";
+      return;
+    }
+    if (!window.ethereum) {
+      out.textContent = "MetaMask / Rabby wallet required to sign BSC Testnet transactions.";
+      out.className = "result-box warn";
+      return;
+    }
+    try {
+      out.className = "result-box";
+      out.textContent = "Loading @zama-fhe/sdk browser bundle…";
+      const zama = await loadZamaBundle();
+      const res = await zama.runOnChainRfpFlow({
+        ethereum: window.ethereum,
+        contractAddress: addr,
+        onStep: (msg) => {
+          out.textContent = msg;
+        },
+      });
+      state.evidenceTxs.push(
+        { label: `createRFP(#${res.rfpId})`, hash: res.createRfpTxHash },
+        { label: `submitSealedBid(#${res.rfpId}, FHE euint64)`, hash: res.submitBidTxHash },
+      );
+      updateEvidenceBox();
+      out.innerHTML = `<strong>2 REAL ENCRYPTED RFP TRANSACTIONS MINED ✓</strong><br/>
+        • createRFP(#${res.rfpId}): <a class="link mono text-xs" target="_blank" rel="noopener" href="${BSC_TESTNET.explorer}/tx/${res.createRfpTxHash}">${res.createRfpTxHash}</a><br/>
+        • submitSealedBid (handle <code class="mono text-xs">${res.encryptedBidHandle.slice(0, 16)}…</code>): <a class="link mono text-xs" target="_blank" rel="noopener" href="${BSC_TESTNET.explorer}/tx/${res.submitBidTxHash}">${res.submitBidTxHash}</a>`;
+      out.className = "result-box ok";
+    } catch (err) {
+      out.textContent = `On-chain RFP flow error: ${err.message || err}`;
+      out.className = "result-box warn";
+    }
+  }
+
+  async function runLivePayrollTx() {
+    const out = $("liveFlowOut");
+    const addr = ($("deployedContractInput")?.value || "").trim();
+    if (!isAddress(addr)) {
+      out.textContent = "Deploy VeilRollConfidential in Step 2 first (or paste its 0x address).";
+      out.className = "result-box warn";
+      return;
+    }
+    if (!window.ethereum) {
+      out.textContent = "MetaMask / Rabby wallet required to sign BSC Testnet transactions.";
+      out.className = "result-box warn";
+      return;
+    }
+    try {
+      out.className = "result-box";
+      out.textContent = "Loading @zama-fhe/sdk browser bundle…";
+      const zama = await loadZamaBundle();
+      const res = await zama.runOnChainPayrollFlow({
+        ethereum: window.ethereum,
+        contractAddress: addr,
+        onStep: (msg) => {
+          out.textContent = msg;
+        },
+      });
+      state.evidenceTxs.push({
+        label: `createConfidentialPaycheck(#${res.paycheckId}, decrypted=${res.decryptedAmount})`,
+        hash: res.createPaycheckTxHash,
+      });
+      updateEvidenceBox();
+      out.innerHTML = `<strong>END-TO-END ERC-7984 CONFIDENTIAL PAYROLL + PERMIT DECRYPTION ✓</strong><br/>
+        • Paycheck #${res.paycheckId} Tx: <a class="link mono text-xs" target="_blank" rel="noopener" href="${BSC_TESTNET.explorer}/tx/${res.createPaycheckTxHash}">${res.createPaycheckTxHash}</a><br/>
+        • Authorized User Decryption (300 + min(250, 150)): <strong>${res.decryptedAmount}</strong>`;
+      out.className = "result-box ok";
+    } catch (err) {
+      out.textContent = `On-chain payroll flow error: ${err.message || err}`;
+      out.className = "result-box warn";
     }
   }
 
@@ -372,6 +583,8 @@
     }
   }
 
+  const BSC_USDT = BSC_MAINNET.usdtContract;
+
   async function verifyReceipt() {
     const out = $("verifyResult");
     const txHash = ($("verifyTxHash").value || "").trim();
@@ -422,59 +635,8 @@
     }
   }
 
-  const BSC_USDT = BSC_MAINNET.usdtContract;
-
-  async function deployToBscTestnet() {
-    const out = $("deployResult");
-    if (!window.ethereum) {
-      out.textContent =
-        "Install MetaMask (with tBNB from the BSC Testnet faucet) to deploy directly from your browser, or run: npm run deploy:bsc-testnet";
-      out.className = "result-box warn";
-      return;
-    }
-    try {
-      out.textContent = "Loading compiled VeilRollConfidential.json bytecode…";
-      out.className = "result-box";
-      const artRes = await fetch("./contracts/VeilRollConfidential.json");
-      const art = await artRes.json();
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-      try {
-        await window.ethereum.request({
-          method: "wallet_switchEthereumChain",
-          params: [{ chainId: BSC_TESTNET.chainIdHex }],
-        });
-      } catch (switchErr) {
-        if (switchErr.code === 4902) {
-          await window.ethereum.request({
-            method: "wallet_addEthereumChain",
-            params: [
-              {
-                chainId: BSC_TESTNET.chainIdHex,
-                chainName: BSC_TESTNET.name,
-                nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
-                rpcUrls: [BSC_TESTNET.rpc],
-                blockExplorerUrls: [BSC_TESTNET.explorer],
-              },
-            ],
-          });
-        } else {
-          throw switchErr;
-        }
-      }
-      const txHash = await window.ethereum.request({
-        method: "eth_sendTransaction",
-        params: [{ from: accounts[0], data: art.bytecode, value: "0x0" }],
-      });
-      out.innerHTML = `Deployment broadcast to BSC Testnet (chainId 97): <a class="link mono" target="_blank" rel="noopener" href="${BSC_TESTNET.explorer}/tx/${txHash}">${txHash}</a>`;
-      out.className = "result-box ok";
-    } catch (err) {
-      out.textContent = `Deployment cancelled or failed: ${err.message || err}`;
-      out.className = "result-box warn";
-    }
-  }
-
   function fakeHandle(label) {
-    return "0x" + fnv1a(label) + fnv1a("fhe:" + label) + "…a9f4";
+    return "0x" + fnv1a(label) + fnv1a("fhe:" + label) + "…610500";
   }
 
   function runPayrollSim() {
@@ -538,9 +700,7 @@
       const orig = btn.textContent;
       btn.textContent = I18N[state.lang].copied;
       setTimeout(() => (btn.textContent = orig), 1400);
-    } catch {
-      // Fallback ignored cleanly
-    }
+    } catch {}
   }
 
   function initFromQuery() {
@@ -553,12 +713,25 @@
     if (params.get("amount")) $("invoiceAmount").value = params.get("amount");
     if (params.get("memo")) $("invoiceMemo").value = params.get("memo");
     if (params.get("to") && isAddress(params.get("to"))) $("invoiceTo").value = params.get("to");
+    if (params.get("tab") && ["pay", "fhe", "agent"].includes(params.get("tab"))) {
+      switchTab(params.get("tab"));
+    }
+    let savedContract = params.get("contract") || "";
+    if (!isAddress(savedContract)) {
+      try {
+        savedContract = localStorage.getItem("veilroll_bsc_testnet_contract") || "";
+      } catch {}
+    }
+    if (isAddress(savedContract) && $("deployedContractInput")) {
+      $("deployedContractInput").value = savedContract;
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     initFromQuery();
     applyI18n();
     updateInvoicePreview();
+    updateEvidenceBox();
     runPayrollSim();
     runRfpSim();
     refreshMainnetBalance();
@@ -602,7 +775,17 @@
     $("copyAddrBtn").addEventListener("click", (e) => copyText(getInvoiceParams().to, e.currentTarget));
     $("verifyBtn").addEventListener("click", verifyReceipt);
     $("refreshBalBtn").addEventListener("click", refreshMainnetBalance);
+
+    // Zama FHEVM Studio & Launchpad bindings
+    $("noWalletFheBtn").addEventListener("click", runNoWalletFheProof);
+    $("refreshTbnbBtn").addEventListener("click", refreshZamaTestnet);
+    $("testnetWalletInput").addEventListener("change", refreshZamaTestnet);
     $("deployTestnetBtn").addEventListener("click", deployToBscTestnet);
+    $("deployedContractInput").addEventListener("input", updateEvidenceBox);
+    $("liveRfpBtn").addEventListener("click", runLiveRfpTx);
+    $("livePayrollBtn").addEventListener("click", runLivePayrollTx);
+    $("copyEvidenceBtn").addEventListener("click", (e) => copyText($("evidencePre").textContent, e.currentTarget));
+
     $("runPayrollSimBtn").addEventListener("click", runPayrollSim);
     $("runRfpSimBtn").addEventListener("click", runRfpSim);
     $("copyMcpBtn").addEventListener("click", (e) => copyText($("mcpConfigPre").textContent, e.currentTarget));

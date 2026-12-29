@@ -52,8 +52,9 @@ From `zama-ai/protocol-registry`:
 
 ```bash
 npm install
-npx hardhat test      # Zama FHEVM + ERC-7984 suite (4/4 passing)
-npm run test:bep20    # 18-dec BEP20 calldata, live BSC Mainnet/Testnet RPCs, MCP stdio (4/4 passing)
+npx hardhat test      # Zama FHEVM + ERC-7984 security & invariant suite (10/10 passing)
+npm run test:bep20    # 18-dec BEP20 calldata, live BSC RPCs, live Zama Relayer FHE encrypt, MCP stdio (5/5 passing)
+npm run verify:sourcify -- <DEPLOYED_BSC_TESTNET_ADDRESS>
 ```
 
 ### Deploy `VeilRollConfidential` to BSC Testnet (`chainId 97`)

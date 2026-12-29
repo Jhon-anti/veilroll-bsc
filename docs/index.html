@@ -56,37 +56,33 @@
     .btn {
       appearance: none; border: 1px solid var(--border); background: var(--bg-subtle);
       color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 13px;
-      font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s;
+      font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 6px; transition: border-color .15s, background .15s;
     }
     .btn:hover { border-color: var(--gold); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
     .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-    .btn-primary {
-      background: var(--gold); color: #08101c; border-color: var(--gold);
-    }
+    .btn-primary { background: var(--gold); color: #08101c; border-color: var(--gold); }
     .btn-primary:hover { background: #fcd535; }
-    .btn-emerald {
-      background: var(--emerald); color: #052e16; border-color: var(--emerald);
-    }
-    .tabs {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
-    }
+    .btn-emerald { background: var(--emerald); color: #052e16; border-color: var(--emerald); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
     .tab {
       background: var(--bg-card); color: var(--muted); border: 1px solid var(--border);
       padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
     }
-    .tab.active {
-      background: var(--gold-soft); color: var(--gold); border-color: var(--gold);
-    }
+    .tab.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
     .hidden { display: none !important; }
     .grid-2 { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 20px; }
+    .grid-2-eq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     @media (max-width: 860px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-2, .grid-2-eq, .grid-3 { grid-template-columns: 1fr; }
     }
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 16px; padding: 20px; margin-bottom: 20px;
     }
+    .card-highlight { border-color: rgba(240, 185, 11, 0.45); }
     .card h2 { margin: 0 0 6px; font-size: 18px; }
     .card h3 { margin: 0 0 8px; font-size: 15px; }
     .muted { color: var(--muted); }
@@ -141,6 +137,11 @@
     .mt-2 { margin-top: 8px; }
     .mt-4 { margin-top: 16px; }
     .center { text-align: center; }
+    .step-num {
+      display: inline-flex; width: 22px; height: 22px; border-radius: 999px;
+      background: var(--gold); color: #08101c; font-weight: 800; font-size: 12px;
+      align-items: center; justify-content: center; margin-right: 6px;
+    }
     footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
   </style>
 </head>
@@ -163,7 +164,7 @@
 
     <nav class="tabs" role="tablist" aria-label="VeilRoll sections">
       <button id="tab-pay" class="tab active" role="tab" aria-selected="true" aria-controls="panel-pay" data-i18n="tabPay">BEP20 USDT Invoice</button>
-      <button id="tab-fhe" class="tab" role="tab" aria-selected="false" aria-controls="panel-fhe" data-i18n="tabFhe">Zama FHEVM Studio</button>
+      <button id="tab-fhe" class="tab" role="tab" aria-selected="false" aria-controls="panel-fhe" data-i18n="tabFhe">Zama FHEVM Studio (Testnet)</button>
       <button id="tab-agent" class="tab" role="tab" aria-selected="false" aria-controls="panel-agent" data-i18n="tabAgent">x402, MCP &amp; Video</button>
     </nav>
 
@@ -273,17 +274,86 @@
       </div>
     </section>
 
-    <!-- TAB 2: ZAMA FHEVM STUDIO -->
+    <!-- TAB 2: ZAMA FHEVM STUDIO & 4-STEP BSC TESTNET LAUNCHPAD -->
     <section id="panel-fhe" class="hidden" role="tabpanel" aria-labelledby="tab-fhe">
+      <!-- Card A: Instant Judge Proof (No Wallet Required!) -->
+      <div class="card card-highlight">
+        <div class="row" style="margin-top:0; justify-content:space-between;">
+          <div>
+            <h2>Live Browser TFHE Encryption Proof (No Wallet Required)</h2>
+            <p class="muted text-xs" style="margin:0;">Runs official <code class="mono">@zama-fhe/sdk</code> WASM TFHE in your browser against <code class="mono">https://relayer.testnet.zama.org</code> (BSC Testnet Chain ID 97) to generate real <code class="mono">euint64</code> handles + 262-byte ZK input proof.</p>
+          </div>
+          <button id="noWalletFheBtn" class="btn btn-emerald" type="button">Encrypt Live via Zama BSC Testnet Relayer</button>
+        </div>
+        <div id="noWalletFheOut" class="result-box muted">Click the button above to test real FHE encryption &amp; ZK proof generation in your browser without connecting a wallet.</div>
+      </div>
+
+      <!-- Card B: 4-Step BSC Testnet Launchpad (Deploy + 2+ Encrypted Tx + Evidence) -->
       <div class="card">
         <div class="row" style="margin-top:0; justify-content:space-between;">
           <div>
-            <h2 data-i18n="fheTitle">Zama FHEVM v0.14.9 Confidential Studio (BSC Testnet)</h2>
-            <p class="muted text-xs" style="margin:0;" data-i18n="fheSub">Live registry verification against Zama's deployed BSC Testnet contracts plus interactive simulation of VeilRollConfidential.sol (homomorphic bonus cap &amp; sealed-bid RFP).</p>
+            <h2 data-i18n="fheTitle">Zama FHEVM v0.14.9 Confidential Studio &amp; BSC Testnet Launchpad</h2>
+            <p class="muted text-xs" style="margin:0;" data-i18n="fheSub">Real in-browser TFHE WASM encryption via @zama-fhe/sdk against Zama's live BSC Testnet relayer (chainId 97), 1-click deployment, and live on-chain encrypted execution.</p>
           </div>
           <span class="badge badge-gold">BSC Testnet · Block <span id="liveTestnetBlock">—</span></span>
         </div>
 
+        <!-- Step 1: Faucet & tBNB Watcher -->
+        <div class="result-box" style="margin-top:14px;">
+          <div class="row" style="margin-top:0; justify-content:space-between;">
+            <div>
+              <strong><span class="step-num">1</span>Claim Free BSC Testnet Gas (<code class="mono">tBNB</code>)</strong>
+              <span id="liveTbnbBadge" class="badge" style="margin-left:8px;">Checking tBNB…</span>
+            </div>
+            <button id="refreshTbnbBtn" class="btn" type="button">Check tBNB Balance</button>
+          </div>
+          <div class="field">
+            <label for="testnetWalletInput">Deployer Wallet Address (BSC Testnet Chain ID 97)</label>
+            <input id="testnetWalletInput" class="mono" type="text" value="0x61515a25cbb855ff66851c8699fdcaf3b5d5fc5b" />
+          </div>
+          <div class="row">
+            <a class="btn" href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener">BNB Chain Official Faucet ↗</a>
+            <a class="btn" href="https://www.hackquest.io/faucet" target="_blank" rel="noopener">HackQuest Faucet ↗</a>
+            <a class="btn" href="https://faucet.quicknode.com/binance-smart-chain/bnb-testnet" target="_blank" rel="noopener">QuickNode BSC Faucet ↗</a>
+          </div>
+        </div>
+
+        <!-- Step 2: 1-Click Deploy -->
+        <div class="result-box">
+          <strong><span class="step-num">2</span>Deploy <code class="mono">VeilRollConfidential.sol</code> to BSC Testnet (<code class="mono">chainId 97</code>)</strong>
+          <div class="row">
+            <button id="deployTestnetBtn" class="btn btn-primary" type="button" data-i18n="btnDeployTestnet">2. Deploy VeilRollConfidential (BSC Testnet)</button>
+            <a class="btn" href="./contracts/VeilRollConfidential.json" target="_blank" rel="noopener">Compiled ABI/Bytecode (7,527 B)</a>
+          </div>
+          <div id="deployResult" class="muted text-xs mt-2">Inherits <code class="mono">ZamaMultiChainConfig</code> (solc 0.8.27, cancun, viaIR). Auto-captures deployed contract address on block confirmation.</div>
+          <div class="field">
+            <label for="deployedContractInput">Deployed Contract Address on BSC Testnet</label>
+            <input id="deployedContractInput" class="mono" type="text" placeholder="0x... (auto-filled when Step 2 mines, or paste existing deployment)" />
+          </div>
+        </div>
+
+        <!-- Step 3: Execute Real Encrypted Transactions -->
+        <div class="result-box">
+          <strong><span class="step-num">3</span>Execute Real Encrypted Transactions on BSC Testnet</strong>
+          <p class="muted text-xs" style="margin:4px 0 0;">Option 3A needs ONLY <code class="mono">tBNB</code> gas and executes 2 live transactions (<code class="mono">createRFP</code> + FHE-encrypted <code class="mono">submitSealedBid</code>). Option 3B mints &amp; shields <code class="mono">USDCMock → cUSDCMock</code>, escrows a confidential paycheck, signs a scoped EIP-712 permit, and decrypts the capped handle.</p>
+          <div class="row">
+            <button id="liveRfpBtn" class="btn btn-emerald" type="button">3A. Run Encrypted RFP On-Chain (2 Real Tx · tBNB Only)</button>
+            <button id="livePayrollBtn" class="btn" type="button">3B. Run Full cUSDCMock Payroll + Permit Decrypt</button>
+          </div>
+          <div id="liveFlowOut" class="muted text-xs mt-2">Ready once Step 2 contract address is populated.</div>
+        </div>
+
+        <!-- Step 4: Auto-Generated HackQuest Evidence -->
+        <div class="result-box">
+          <div class="row" style="margin-top:0; justify-content:space-between;">
+            <strong><span class="step-num">4</span>Auto-Generated On-Chain Evidence for HackQuest Submission</strong>
+            <button id="copyEvidenceBtn" class="btn btn-primary" type="button">Copy On-Chain Evidence</button>
+          </div>
+          <pre id="evidencePre">BSC Testnet Deployment (chainId 97): &lt;DEPLOY_CONTRACT_IN_STEP_2&gt;</pre>
+          <div class="muted text-xs mt-2">Sourcify verification CLI: <code id="sourcifyCmd" class="mono">npm run verify:sourcify -- &lt;CONTRACT_ADDRESS&gt;</code></div>
+        </div>
+
+        <h3 class="mt-4">Live Zama Protocol Contracts on BSC Testnet (Verified via RPC)</h3>
         <table>
           <thead>
             <tr>
@@ -296,19 +366,13 @@
             <tr><td colspan="3" class="muted">Querying BSC Testnet RPC…</td></tr>
           </tbody>
         </table>
-
-        <div class="row mt-4">
-          <button id="deployTestnetBtn" class="btn btn-primary" type="button" data-i18n="btnDeployTestnet">Deploy VeilRollConfidential to BSC Testnet</button>
-          <a class="btn" href="./contracts/VeilRollConfidential.json" target="_blank" rel="noopener">View Compiled ABI/Bytecode JSON</a>
-        </div>
-        <div id="deployResult" class="result-box muted">Inherits <code class="mono">ZamaMultiChainConfig</code> (solc 0.8.27, cancun, viaIR, 7,527 bytes) — auto-resolves BSC Testnet (97), BSC Mainnet (56), and Hardhat (31337).</div>
       </div>
 
-      <div class="grid-2" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+      <div class="grid-2-eq">
         <div class="card">
           <h3 data-i18n="simPayrollTitle">Interactive FHE Payroll Simulator</h3>
-          <p class="muted text-xs" style="margin:0;" data-i18n="simPayrollSub">Exact mirror of createConfidentialPaycheck(): homomorphic bonus clamp + ERC-7984 zero-move shortfall guard + ACL decryption isolation.</p>
-          <div class="grid-2" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap:10px; margin-top:10px;">
+          <p class="muted text-xs" style="margin:0;" data-i18n="simPayrollSub">Instant mirror of createConfidentialPaycheck(): homomorphic bonus clamp + ERC-7984 zero-move shortfall guard + ACL decryption isolation.</p>
+          <div class="grid-2-eq" style="gap:10px; margin-top:10px;">
             <div><label for="simBase">Encrypted Base (cUSDC)</label><input id="simBase" type="number" value="1500" min="0" /></div>
             <div><label for="simBonus">Encrypted Bonus (cUSDC)</label><input id="simBonus" type="number" value="800" min="0" /></div>
             <div><label for="simCap">Public Bonus Cap (cUSDC)</label><input id="simCap" type="number" value="500" min="0" /></div>
@@ -320,7 +384,7 @@
 
         <div class="card">
           <h3 data-i18n="simRfpTitle">Sealed-Bid Contractor RFP Simulator</h3>
-          <p class="muted text-xs" style="margin:0;" data-i18n="simRfpSub">Exact mirror of submitSealedBid() + finalizeRFP(): homomorphic FHE.lt / FHE.select reveals ONLY the lowest winning bid.</p>
+          <p class="muted text-xs" style="margin:0;" data-i18n="simRfpSub">Instant mirror of submitSealedBid() + finalizeRFP(): homomorphic FHE.lt / FHE.select reveals ONLY the lowest winning bid.</p>
           <div class="grid-3" style="margin-top:10px;">
             <div><label for="bidA">Contractor A</label><input id="bidA" type="number" value="2400" min="0" /></div>
             <div><label for="bidB">Contractor B</label><input id="bidB" type="number" value="1850" min="0" /></div>
@@ -342,7 +406,7 @@
         </video>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2-eq">
         <div class="card">
           <h3>Zero-Dependency MCP Config (<code class="mono">stdio</code>)</h3>
           <pre id="mcpConfigPre">{
@@ -360,7 +424,7 @@
         </div>
 
         <div class="card">
-          <h3>Verified Test Suites (Green CI Evidence)</h3>
+          <h3>Verified Test Suites (15 / 15 Green CI Evidence)</h3>
           <table>
             <thead>
               <tr><th>Suite</th><th>Checks</th><th>Result</th></tr>
@@ -368,18 +432,18 @@
             <tbody>
               <tr>
                 <td><code class="mono">npx hardhat test</code></td>
-                <td>Homomorphic bonus cap, ERC-7984 shortfall = 0, time-locked claim, sealed-bid RFP</td>
-                <td><span class="badge badge-ok">4 / 4 PASS</span></td>
+                <td>Homomorphic bonus cap, overflow guard, ERC-7984 shortfall=0, ACL denial, time-lock, replay guard, sealed-bid RFP &amp; tie-break</td>
+                <td><span class="badge badge-ok">10 / 10 PASS</span></td>
               </tr>
               <tr>
                 <td><code class="mono">npm run test:bep20</code></td>
-                <td>18-dec 200 USDT calldata, live BSC Testnet cUSDCMock, live BSC Mainnet USDT, MCP stdio</td>
-                <td><span class="badge badge-ok">4 / 4 PASS</span></td>
+                <td>18-dec 200 USDT calldata, live BSC Testnet cUSDCMock, live Zama BSC Testnet Relayer FHE encrypt, live BSC Mainnet USDT, MCP stdio</td>
+                <td><span class="badge badge-ok">5 / 5 PASS</span></td>
               </tr>
             </tbody>
           </table>
           <p class="muted text-xs mt-4">
-            Built cleanly for the <strong>BNB Chain Privacy Hackathon</strong> (Zama Season 6 Confidential Onchain Finance Track — 10,000 cUSDT) and <strong>BNB Hackathon: Online Edition</strong>.
+            Built from scratch for the <strong>BNB Chain Privacy Hackathon</strong> (Zama Season 6 Confidential Onchain Finance Track — 10,000 cUSDT, deadline Jan 15, 2027).
           </p>
         </div>
       </div>
@@ -389,8 +453,8 @@
       <span>VeilRoll · MIT License · Non-custodial BNB Smart Chain settlement</span>
       <span>
         <a class="link" href="https://github.com/Jhon-anti/veilroll-bsc" target="_blank" rel="noopener">GitHub Repo</a> ·
-        <a class="link" href="./.well-known/x402.json" target="_blank" rel="noopener">x402 v2</a> ·
-        <a class="link" href="https://www.zama.org/post/zama-developer-program-mainnet-season-6-build-confidential-finance-on-bnb-chain" target="_blank" rel="noopener">Zama Season 6</a>
+        <a class="link" href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon" target="_blank" rel="noopener">HackQuest BNB Privacy Hackathon</a> ·
+        <a class="link" href="./.well-known/x402.json" target="_blank" rel="noopener">x402 v2</a>
       </span>
     </footer>
   </div>
